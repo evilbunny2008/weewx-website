@@ -98,3 +98,41 @@ field are not counted for that report.
 The registry stats endpoint keeps `weewx_info`, `station_type`,
 `station_model` and `churn`. Its `python_info`, `platform_info` and
 `installer_info` reports will cover fewer stations as they move to 5.7.
+
+## Deploying
+
+Deploy in this order, so that nothing points at an endpoint that does not
+exist yet:
+
+1. **weereg-py 1.12.0** on the API server. Follow "Upgrading an existing
+   server to 1.12.0" in the weereg-py README. It creates the `census` table
+   with `flask --app weereg init-census-db` and restarts the `weereg` service.
+2. **This website.** Check that the API is up first:
+
+    ```shell
+    curl -s https://weewx.com/api/v2/census/stats/weewx_info    # expect {} or data
+    ```
+
+    Then upload from a checkout of the reviewed branch:
+
+    ```shell
+    make upload
+    ```
+
+    `make upload` copies the whole site, not only the changed pages
+    (`stations.html`, `statistics/`), so upload from a clean checkout of the
+    reviewed commit. `register/` is not uploaded; this file is reference only.
+3. **WeeWX 5.7.** Nothing to deploy on the server. Stations start posting to
+   the census as they upgrade and turn it on.
+
+After step 2, check:
+
+- https://weewx.com/stations.html shows the new "How to Add Your Station" text.
+- https://weewx.com/statistics/ lists the census reports, and a registry
+  report such as "Station type" still draws a plot. Census reports are empty
+  until 5.7 stations post.
+- The links to `/docs/5.7/...` work only after the 5.7 docs are published.
+  Until then they return 404.
+
+**Rolling back the website:** upload the previous commit with `make upload`.
+The registry reports keep working whether or not weereg-py has been upgraded.
