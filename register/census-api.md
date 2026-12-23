@@ -2,7 +2,8 @@
 
 This describes the server side of the station census added in WeeWX 5.7
 (`weewx.restx.StdStationCensus`). The API server is
-[weereg-py](https://github.com/tkeffer/weereg-py), not this repository. The
+[weereg-py](https://github.com/tkeffer/weereg-py), not this repository. It is
+implemented in weereg-py 1.12.0, whose README is the full reference. The
 pages in this repository that use it are `statistics/index.html` and
 `statistics/main.js`.
 
@@ -70,19 +71,13 @@ Do not store the client's IP address with the census record, or store it
 only as long as is needed for rate limiting. Storing it would make it
 possible to match census records to registry records.
 
-Suggested table:
+As implemented in weereg-py 1.12.0, each post adds a row to a `census` table,
+like the `stations` table, so that statistics can show change over time.
+There is no IP address column. See `weereg/census_schema.sql` in weereg-py.
+Create the table on a running server, without touching `stations`, with:
 
-```sql
-CREATE TABLE census (
-  station_uuid  CHAR(36)     NOT NULL PRIMARY KEY,
-  weewx_info    VARCHAR(64)  NOT NULL,
-  python_info   VARCHAR(64)  DEFAULT NULL,
-  platform_info VARCHAR(128) DEFAULT NULL,
-  config_path   VARCHAR(255) DEFAULT NULL,
-  entry_path    VARCHAR(255) DEFAULT NULL,
-  last_seen     INT          NOT NULL,
-  KEY index_last_seen (last_seen)
-);
+```shell
+python3 -m flask --app weereg init-census-db
 ```
 
 Records not seen for about a month should be treated as stale, as the
