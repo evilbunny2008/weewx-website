@@ -47,7 +47,7 @@
         <h2>
             <label for='select_report'>Choose a report:</label>
             <select id='select_report' onchange='onChangeReport(value)'>
-                <optgroup label='Station census (WeeWX 5.7 and later)'>
+                <optgroup label='Installation details (station census)'>
                     <option value='census:python_info'>Python versions</option>
                     <option value='census:weewx_info'>WeeWX versions</option>
                     <option value='census:installer_info'>Installer type</option>
@@ -75,8 +75,10 @@
         <p>Starting with WeeWX 5.7, the station registry no longer sends the Python version,
         platform, or installation paths. Those come from the separate, anonymous
         <a href='/docs/5.7/reference/weewx-options/stdrestful/#stationcensus'>station census</a>,
-        which identifies an installation by a random UUID rather than its URL. Each census detail
-        can be turned off, so census reports count only the installations that send it.</p>
+        which identifies an installation by a random UUID rather than its URL. Details sent to the
+        registry by older versions of WeeWX are included in the census reports, so they cover
+        both. Each census detail can be turned off, so a report counts only the installations
+        that send that detail.</p>
     </div>
 
     <div id='info_plot'></div>

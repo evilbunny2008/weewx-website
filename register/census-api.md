@@ -33,8 +33,19 @@ From WeeWX 5.7 the body is:
 ```
 
 `python_info`, `platform_info`, `config_path` and `entry_path` are no longer
-sent. Older clients still send them, so the server must keep accepting them,
-and must treat them as optional.
+sent. Older clients still send them, so the server keeps accepting them, and
+treats them as optional.
+
+### Older clients
+
+WeeWX 5.6 and earlier have no UUID. When they send installation details to the
+registry, weereg-py stores those details in the census table, not in
+`stations`, keyed by a UUID derived from `station_url` (the same every time for
+a station). `flask --app weereg migrate-census` copies the details already in
+`stations` into the census table, so census statistics cover the full history.
+A `source` column tells these rows (`registry`, `history`) from real census
+posts (`census`). The derived key can be traced back to the URL, which exposes
+nothing new, because the registry always held these details with the URL.
 
 ## Census: `POST /api/v2/census/` (new)
 
@@ -95,9 +106,10 @@ versions as the registry stats do.
 `entry_path`, as the registry stats do now. Installations that left out a
 field are not counted for that report.
 
-The registry stats endpoint keeps `weewx_info`, `station_type`,
-`station_model` and `churn`. Its `python_info`, `platform_info` and
-`installer_info` reports will cover fewer stations as they move to 5.7.
+`GET /api/v2/stats/python_info`, `platform_info` and `installer_info` are
+served from the census table too, so they give the same answer. The registry
+stats endpoint still serves `weewx_info`, `station_type`, `station_model` and
+`churn` from `stations`.
 
 ## Deploying
 
@@ -106,7 +118,8 @@ exist yet:
 
 1. **weereg-py 1.12.0** on the API server. Follow "Upgrading an existing
    server to 1.12.0" in the weereg-py README. It creates the `census` table
-   with `flask --app weereg init-census-db` and restarts the `weereg` service.
+   with `flask --app weereg init-census-db`, restarts the `weereg` service, then
+   copies the existing history with `flask --app weereg migrate-census`.
 2. **This website.** Check that the API is up first:
 
     ```shell
@@ -129,8 +142,8 @@ After step 2, check:
 
 - https://weewx.com/stations.html shows the new "How to Add Your Station" text.
 - https://weewx.com/statistics/ lists the census reports, and a registry
-  report such as "Station type" still draws a plot. Census reports are empty
-  until 5.7 stations post.
+  report such as "Station type" still draws a plot. Census reports show the
+  history copied from the registry.
 - The links to `/docs/5.7/...` work only after the 5.7 docs are published.
   Until then they return 404.
 
