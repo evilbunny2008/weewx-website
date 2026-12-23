@@ -2,8 +2,21 @@
 
 /* Author: Tom Keffer 2024 */
 
+// Reports whose value starts with 'census:' come from the station census. All others come
+// from the station registry.
+const CENSUS_PREFIX = 'census:';
+
+function splitReport(report_name) {
+    // Return [source, info_type], where source is 'census' or 'registry'.
+    if (report_name.startsWith(CENSUS_PREFIX)) {
+        return ['census', report_name.slice(CENSUS_PREFIX.length)];
+    }
+    return ['registry', report_name];
+}
+
 function onChangeReport(report_name) {
-    if (['python_info', 'weewx_info', 'platform_info'].includes(report_name)) {
+    const info_type = splitReport(report_name)[1];
+    if (['python_info', 'weewx_info', 'platform_info'].includes(info_type)) {
         // These reports can be optionally consolidated. Activate the dropdown list
         document.getElementById('select_consolidate').disabled = false;
     } else {
@@ -40,7 +53,8 @@ async function runReport(info_type, consolidate) {
     const INFO_PLOT = document.getElementById('info_plot');
     INFO_PLOT.innerHTML = "<h1 class='blink_text'>Please wait...</h1>";
 
-    const results = await getData(info_type, consolidate);
+    const [source, stats_type] = splitReport(info_type);
+    const results = await getData(source, stats_type, consolidate);
     let data_set = [];
     for (let key in results) {
         let trace = {
@@ -51,7 +65,7 @@ async function runReport(info_type, consolidate) {
             y: results[key][1],
             connectgaps: false,
         };
-        if (info_type === 'installer_info') {
+        if (stats_type === 'installer_info') {
             trace.stackgroup = 'one';
         }
         data_set.push(trace);
@@ -61,9 +75,10 @@ async function runReport(info_type, consolidate) {
     Plotly.newPlot(INFO_PLOT, data_set, {title: selectedValue});
 }
 
-async function getData(info_type, consolidate) {
-    // Fetch the data from the API server
-    let stats_url = '/api/v2/stats/' + info_type;
+async function getData(source, info_type, consolidate) {
+    // Fetch the data from the API server. Census statistics have their own endpoint.
+    const base = source === 'census' ? '/api/v2/census/stats/' : '/api/v2/stats/';
+    let stats_url = base + info_type;
     // Add a consolidation parameter if requested
     if (consolidate) {
         stats_url += '?consolidate=1';

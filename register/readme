@@ -1,5 +1,10 @@
 weewx station registry
 
+Dec 2026
+
+WeeWX 5.7 adds a station census, separate from the registry. See census-api.md
+for what the API server (weereg-py) needs to accept and serve.
+
 Fall 2023 tk
 
 Much of this directory is no longer used. Instead, weereg-py is used

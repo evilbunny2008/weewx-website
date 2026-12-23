@@ -602,8 +602,14 @@
 
         <div id='instructions'>
             <strong>How to Add Your Station</strong><br/>
-            Enable <span class='code'>register_this_station</span>
-            in weewx.conf, then restart weeWX.
+            Set <span class='code'>station_url</span> in the
+            <span class='code'>[Station]</span> section of weewx.conf, enable
+            <span class='code'>register_this_station</span>, then restart WeeWX.
+            The registry receives the URL, description, location, station type and model, and
+            WeeWX version. Run <span class='code'>weectl rest show</span> to see exactly what
+            is sent. Details about your installation, such as the Python version, go to the
+            separate, optional
+            <a href='/docs/5.7/reference/weewx-options/stdrestful/#stationcensus'>station census</a>.
         </div>
 
         <div id='sites'>
